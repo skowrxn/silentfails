@@ -1,0 +1,33 @@
+id: jq/missing-key-prints-null
+title: jq prints null and exits 0 when the requested key is missing, so scripts carry on with the string "null"
+tool: jq
+category: documented-default
+versions_affected: all versions, this is the documented behaviour
+versions_fixed: null
+platforms: [linux, macos, windows]
+command: 'version=$(jq -r .version package.json); echo "tagging release v$version" > tag.txt; cat tag.txt'
+expected: >-
+  When package.json has no .version key (here it is spelled "Version"), reading it fails and the
+  script stops under set -e before using the value.
+observed: >-
+  Looking up a missing key in an object is not an error in jq. It evaluates to null, -r prints the
+  string "null" and jq exits 0. The script tags the release as "vnull" and exits 0.
+control:
+  command: 'version=$(jq -r .version package.json); echo "tagging release v$version" > tag.txt; cat tag.txt'
+  description: The same command when package.json has a "version" key. It exits 0 and tags v1.4.2.
+detection:
+  method: none
+  notes: >-
+    jq's output usually goes into a variable or a file, so nothing is shown. Even when it is shown,
+    "null" can be a legitimate value, so matching it in the output would raise false alarms.
+workaround: >-
+  Pass -e (--exit-status), which makes jq exit 1 when the last output is null or false, or fail
+  with a message: jq -r '.version // error("package.json has no .version")'. Note that both also
+  reject a key whose value is literally false.
+sources:
+  - https://jqlang.org/manual/#invoking-jq
+  - https://jqlang.org/manual/#object-identifier-index
+verification:
+  status: verified
+  date: 2026-12-26
+  version: jq-1.7

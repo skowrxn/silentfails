@@ -1,0 +1,5 @@
+$ bash -euo pipefail -c 'version=$(jq -r .version package.json); echo "tagging release v$version" > tag.txt; cat tag.txt'
+tagging release vnull
+[silentfails] exit=0
+[silentfails] operation=failed
+[silentfails] version=jq-1.7
