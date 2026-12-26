@@ -10,10 +10,11 @@ claim yourself.
 ## Cases
 
 <!-- cases:start -->
-5 cases, 5 verified.
+6 cases, 6 verified.
 
 | Case | What goes wrong | Category | Detectable from output | Status |
 | --- | --- | --- | --- | --- |
+| [bash/errexit-ignored-in-or-list](cases/bash/errexit-ignored-in-or-list/case.yaml) | set -e is ignored inside a function whose exit status is tested, so it returns 0 after a failed step | shell-semantics | no | verified 2026-12-26 |
 | [bash/local-masks-exit-status](cases/bash/local-masks-exit-status/case.yaml) | local var=$(cmd) hides the failure of cmd, even under set -euo pipefail | shell-semantics | yes | verified 2026-12-26 |
 | [bash/pipeline-without-pipefail](cases/bash/pipeline-without-pipefail/case.yaml) | A pipeline exits 0 although its first command failed, leaving an empty backup | shell-semantics | yes | verified 2026-12-26 |
 | [bash/wait-without-pid-ignores-failures](cases/bash/wait-without-pid-ignores-failures/case.yaml) | wait without arguments exits 0 although a background job failed, even under set -e | shell-semantics | no | verified 2026-12-26 |

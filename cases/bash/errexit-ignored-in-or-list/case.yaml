@@ -1,0 +1,35 @@
+id: bash/errexit-ignored-in-or-list
+title: set -e is ignored inside a function whose exit status is tested, so it returns 0 after a failed step
+tool: bash
+category: shell-semantics
+versions_affected: all versions, this is the documented behaviour
+versions_fixed: null
+platforms: [linux, macos]
+command: 'build() { cp config.json dist/; echo "build step finished"; }; build || { echo "build failed" >&2; exit 1; }'
+expected: >-
+  Under set -e, a failed cp inside build stops the function, and the || handler reports the
+  failure and exits 1.
+observed: >-
+  Because build runs on the left side of ||, bash ignores set -e for every command inside the
+  function body. cp fails, the function keeps going, its last command succeeds, build returns 0,
+  the handler never runs and the script exits 0 without dist/config.json.
+control:
+  command: 'build() { cp config.json dist/; echo "build step finished"; }; build || { echo "build failed" >&2; exit 1; }'
+  description: The same command when config.json exists. It exits 0 and dist/config.json is created.
+detection:
+  method: none
+  notes: >-
+    The only trace is the error message of the failing step inside the function, which depends
+    on the command. The handler message is never printed, and nothing else tells a failed run
+    from a good one. The same applies to "if f; then", "while f", "! f" and "f && next".
+workaround: >-
+  Do not rely on set -e inside code whose status is tested. Chain the steps explicitly, for
+  example build() { cp config.json dist/ && echo "build step finished"; }, or end each step with
+  || return. Alternatively, call the function on its own line and check $? afterwards, or run it
+  in a separate shell: bash -e -c 'cp config.json dist/' || handler.
+sources:
+  - https://www.gnu.org/software/bash/manual/html_node/The-Set-Builtin.html
+verification:
+  status: verified
+  date: 2026-12-26
+  version: GNU bash, version 5.2.21(1)-release (x86_64-pc-linux-gnu)
