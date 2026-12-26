@@ -1,0 +1,36 @@
+id: openssl/s-client-continues-after-verify-error
+title: openssl s_client exits 0 when the server certificate fails verification, so a TLS check passes anyway
+tool: openssl
+category: documented-default
+versions_affected: all versions, this is the documented behaviour of the s_client test tool
+versions_fixed: null
+platforms: [linux, macos, windows]
+command: 'openssl s_client -connect 127.0.0.1:44330 -servername localhost -CAfile ca.pem </dev/null; echo certificate check passed'
+expected: >-
+  When the server presents a certificate that does not chain to the trusted CA in ca.pem (here a
+  self-signed one), the check fails and the script stops under set -e.
+observed: >-
+  s_client reports "verify error:num=18:self-signed certificate" and "Verify return code: 18", but
+  it is a test tool that continues the handshake after verification errors. The handshake
+  completes, s_client exits 0 and the script prints "certificate check passed".
+control:
+  command: 'openssl s_client -connect 127.0.0.1:44330 -servername localhost -CAfile ca.pem </dev/null; echo certificate check passed'
+  description: >-
+    The same command when the server certificate is signed by the trusted CA. It exits 0 with
+    "Verify return code: 0 (ok)".
+detection:
+  method: output-regex
+  pattern: '^(\s*Verify return code: [1-9][0-9]* \(|Verification error: )'
+  notes: >-
+    In its default output s_client prints "Verify return code: N (reason)" on stdout, with N=0 only
+    when verification succeeded. With -brief it prints "Verification error: reason" instead of
+    "Verification: OK". Other output modes such as -quiet were not checked and may be missed.
+workaround: >-
+  Pass -verify_return_error, which makes s_client abort the handshake and exit 1 on a
+  verification error. To also check the name, add -verify_hostname with the expected host.
+sources:
+  - https://docs.openssl.org/3.5/man1/openssl-s_client/
+verification:
+  status: verified
+  date: 2026-12-27
+  version: OpenSSL 3.0.13

@@ -1,0 +1,9 @@
+$ sh -eu -c 'openssl s_client -connect 127.0.0.1:44330 -servername localhost -CAfile ca.pem </dev/null; echo certificate check passed'
+depth=1 CN = silentfails-ca
+verify return:1
+depth=0 CN = localhost
+Verify return code: 0 (ok)
+certificate check passed
+[silentfails] exit=0
+[silentfails] operation=ok
+[silentfails] version=OpenSSL 3.0.13
