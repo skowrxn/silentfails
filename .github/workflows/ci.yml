@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install dependencies
+        run: |
+          python3 -m venv .venv
+          .venv/bin/pip install -q -r requirements.txt
+      - name: Test the tools
+        run: .venv/bin/python -m unittest discover -s tests
+      - name: Validate cases
+        run: .venv/bin/python tools/cases.py validate
+      - name: Check the README table
+        run: .venv/bin/python tools/cases.py readme --check
+      - name: Reproduce every case in its pinned container
+        run: .venv/bin/python tools/cases.py reproduce --docker

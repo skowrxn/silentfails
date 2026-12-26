@@ -1,0 +1,5 @@
+$ find scripts -name "*.sh" -exec bash -n {} \;
+scripts/bad.sh: line 2: syntax error: unexpected end of file
+[silentfails] exit=0
+[silentfails] operation=failed
+[silentfails] version=find (GNU findutils) 4.9.0

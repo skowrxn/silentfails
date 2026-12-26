@@ -1,0 +1,27 @@
+id: findutils/exec-semicolon-ignores-failure
+title: find -exec cmd {} \; exits 0 although cmd failed for some files
+tool: find
+category: documented-default
+versions_affected: all versions, POSIX requires a non-zero status only for the + form
+versions_fixed: null
+platforms: [linux, macos]
+command: find scripts -name '*.sh' -exec bash -n {} \;
+expected: The lint step fails because one of the scripts has a syntax error.
+observed: find prints the syntax error and exits 0. The status only makes -exec evaluate to false.
+control:
+  command: find scripts -name '*.sh' -exec bash -n {} \;
+  description: The same command when every script is valid. It exits 0 and prints nothing.
+detection:
+  method: output-regex
+  pattern: '^.+: line \d+: syntax error'
+  notes: Matches syntax errors reported by bash -n. Other commands need their own pattern.
+workaround: >-
+  End with + instead of \; when the command accepts many files, because find then exits
+  non-zero if any call failed. bash -n reads only one file, so use
+  find ... -print0 | xargs -0 -n1 bash -n, which exits 123 when a call fails.
+sources:
+  - https://pubs.opengroup.org/onlinepubs/9799919799/utilities/find.html
+verification:
+  status: verified
+  date: 2026-12-26
+  version: find (GNU findutils) 4.9.0

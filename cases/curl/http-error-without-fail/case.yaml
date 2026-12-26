@@ -1,0 +1,27 @@
+id: curl/http-error-without-fail
+title: curl saves an HTTP 404 or 500 error page as the download and exits 0
+tool: curl
+category: documented-default
+versions_affected: all versions, this is the documented default
+versions_fixed: null
+platforms: [linux, macos, windows]
+command: curl -sS -o artifact https://example.com/missing.txt
+expected: A script that downloads a file stops when the server answers 404 or 500.
+observed: curl writes the body of the error page to the output file and exits 0.
+control:
+  command: curl -sS -o artifact https://example.com/release.txt
+  description: The same command for a file that exists. It exits 0 and saves the real file.
+detection:
+  method: none
+  notes: >-
+    With -o nothing is printed, so the output of a failed run is identical to that of a good
+    one. A wrapper would have to look at the HTTP status, for example with -w '%{http_code}'.
+workaround: >-
+  Pass --fail, which exits 22 for HTTP status 400 and above, or --fail-with-body to keep the
+  error page as well.
+sources:
+  - https://curl.se/docs/manpage.html
+verification:
+  status: verified
+  date: 2026-12-26
+  version: curl 8.5.0

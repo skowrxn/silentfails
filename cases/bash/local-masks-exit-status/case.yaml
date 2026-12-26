@@ -1,0 +1,31 @@
+id: bash/local-masks-exit-status
+title: local var=$(cmd) hides the failure of cmd, even under set -euo pipefail
+tool: bash
+category: shell-semantics
+versions_affected: all versions, this is the documented behaviour
+versions_fixed: null
+platforms: [linux, macos]
+command: local version=$(cat VERSION)
+expected: With set -e the script stops when cat cannot read VERSION.
+observed: >-
+  The status of the line is that of local, which is 0. The script goes on with an empty
+  version and exits 0.
+control:
+  command: local version=$(cat VERSION)
+  description: The same script with a VERSION file. It exits 0 and uses the right version.
+detection:
+  method: output-regex
+  pattern: '^cat: .+: No such file or directory$'
+  notes: >-
+    Matches only the message of cat in the C locale. ShellCheck finds the cause in the source
+    code as SC2155, which is the better check when you can lint the script.
+workaround: >-
+  Declare and assign on separate lines, first local version and then version=$(cat VERSION).
+  The same applies to export, readonly and declare.
+sources:
+  - https://www.gnu.org/software/bash/manual/html_node/Bash-Builtins.html
+  - https://www.shellcheck.net/wiki/SC2155
+verification:
+  status: verified
+  date: 2026-12-26
+  version: bash 5.2.21(1)-release

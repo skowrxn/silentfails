@@ -1,0 +1,5 @@
+$ curl -sS -o artifact http://SERVER/release.txt
+artifact contains: release 1.2.3
+[silentfails] exit=0
+[silentfails] operation=ok
+[silentfails] version=curl 8.5.0

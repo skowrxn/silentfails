@@ -1,0 +1,5 @@
+$ bash release.sh
+releasing version '1.2.3'
+[silentfails] exit=0
+[silentfails] operation=ok
+[silentfails] version=bash 5.2.21(1)-release

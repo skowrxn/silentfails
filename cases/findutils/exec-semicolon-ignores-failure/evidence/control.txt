@@ -1,0 +1,4 @@
+$ find scripts -name "*.sh" -exec bash -n {} \;
+[silentfails] exit=0
+[silentfails] operation=ok
+[silentfails] version=find (GNU findutils) 4.9.0

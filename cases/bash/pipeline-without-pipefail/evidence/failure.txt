@@ -1,0 +1,5 @@
+$ cat dump.sql | gzip > backup.sql.gz
+cat: dump.sql: No such file or directory
+[silentfails] exit=0
+[silentfails] operation=failed
+[silentfails] version=bash 5.2.21(1)-release

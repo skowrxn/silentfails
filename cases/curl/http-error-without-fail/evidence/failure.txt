@@ -1,0 +1,7 @@
+$ curl -sS -o artifact http://SERVER/missing.txt
+artifact contains: no such page
+$ curl -sS -o artifact http://SERVER/broken
+artifact contains: internal error
+[silentfails] exit=0
+[silentfails] operation=failed
+[silentfails] version=curl 8.5.0

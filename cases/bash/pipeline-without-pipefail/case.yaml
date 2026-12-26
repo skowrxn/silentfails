@@ -1,0 +1,31 @@
+id: bash/pipeline-without-pipefail
+title: A pipeline exits 0 although its first command failed, leaving an empty backup
+tool: bash
+category: shell-semantics
+versions_affected: all versions, this is the documented default
+versions_fixed: null
+platforms: [linux, macos]
+command: cat dump.sql | gzip > backup.sql.gz
+expected: The step fails because dump.sql could not be read.
+observed: >-
+  Only the status of gzip counts. The pipeline exits 0 and backup.sql.gz is a valid archive
+  of nothing.
+control:
+  command: cat dump.sql | gzip > backup.sql.gz
+  description: The same pipeline with a readable dump.sql. It exits 0 and the archive has the data.
+detection:
+  method: output-regex
+  pattern: '^cat: .+: No such file or directory$'
+  notes: >-
+    Matches only the message of cat in the C locale. Other producers print other messages, and
+    one that fails without a message cannot be detected from the output.
+workaround: >-
+  Run set -o pipefail first, or check PIPESTATUS. In GitHub Actions, setting shell to bash
+  explicitly turns pipefail on.
+sources:
+  - https://www.gnu.org/software/bash/manual/html_node/Pipelines.html
+  - https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax
+verification:
+  status: verified
+  date: 2026-12-26
+  version: bash 5.2.21(1)-release
