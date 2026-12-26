@@ -1,0 +1,4 @@
+$ bash -euo pipefail -c 'gzip -k app.log & gzip -k worker.log & wait'
+[silentfails] exit=0
+[silentfails] operation=ok
+[silentfails] version=GNU bash, version 5.2.21(1)-release (x86_64-pc-linux-gnu)

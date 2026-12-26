@@ -10,12 +10,13 @@ claim yourself.
 ## Cases
 
 <!-- cases:start -->
-4 cases, 4 verified.
+5 cases, 5 verified.
 
 | Case | What goes wrong | Category | Detectable from output | Status |
 | --- | --- | --- | --- | --- |
 | [bash/local-masks-exit-status](cases/bash/local-masks-exit-status/case.yaml) | local var=$(cmd) hides the failure of cmd, even under set -euo pipefail | shell-semantics | yes | verified 2026-12-26 |
 | [bash/pipeline-without-pipefail](cases/bash/pipeline-without-pipefail/case.yaml) | A pipeline exits 0 although its first command failed, leaving an empty backup | shell-semantics | yes | verified 2026-12-26 |
+| [bash/wait-without-pid-ignores-failures](cases/bash/wait-without-pid-ignores-failures/case.yaml) | wait without arguments exits 0 although a background job failed, even under set -e | shell-semantics | no | verified 2026-12-26 |
 | [curl/http-error-without-fail](cases/curl/http-error-without-fail/case.yaml) | curl saves an HTTP 404 or 500 error page as the download and exits 0 | documented-default | no | verified 2026-12-26 |
 | [findutils/exec-semicolon-ignores-failure](cases/findutils/exec-semicolon-ignores-failure/case.yaml) | find -exec cmd {} \\; exits 0 although cmd failed for some files | documented-default | yes | verified 2026-12-26 |
 <!-- cases:end -->

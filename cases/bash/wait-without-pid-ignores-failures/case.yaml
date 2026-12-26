@@ -1,0 +1,31 @@
+id: bash/wait-without-pid-ignores-failures
+title: wait without arguments exits 0 although a background job failed, even under set -e
+tool: bash
+category: shell-semantics
+versions_affected: all versions, this is the documented behaviour
+versions_fixed: null
+platforms: [linux, macos]
+command: gzip -k app.log & gzip -k worker.log & wait
+expected: A script that runs steps in parallel stops when one of the background jobs fails.
+observed: >-
+  The failing job prints its error, but wait with no arguments always returns 0, so set -e
+  does not trigger and the script continues with a missing artifact.
+control:
+  command: gzip -k app.log & gzip -k worker.log & wait
+  description: The same command when both input files exist. It exits 0 and creates both archives.
+detection:
+  method: none
+  notes: >-
+    The only trace is the error message of the background job, which depends on the command
+    that was run. Nothing printed by wait itself tells a failed run from a good one.
+workaround: >-
+  Save each PID and wait for them one at a time, for example
+  pids=(); cmd1 & pids+=($!); cmd2 & pids+=($!); for p in "${pids[@]}"; do wait "$p"; done.
+  Under set -e the loop stops at the first failed job. Do not use wait "${pids[@]}", because
+  it returns only the status of the last PID.
+sources:
+  - https://www.gnu.org/software/bash/manual/html_node/Job-Control-Builtins.html
+verification:
+  status: verified
+  date: 2026-12-26
+  version: GNU bash, version 5.2.21(1)-release (x86_64-pc-linux-gnu)
