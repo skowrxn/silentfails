@@ -1,0 +1,35 @@
+id: git/submodule-update-skips-uninitialized
+title: git submodule update without --init skips submodules of a fresh clone, prints nothing and exits 0
+tool: git
+category: documented-default
+versions_affected: all versions, this is the documented behaviour
+versions_fixed: null
+platforms: [linux, macos, windows]
+command: 'git submodule update; echo "submodules ready"'
+expected: >-
+  In a fresh clone of a repository with a submodule, the submodule is cloned and checked out, or
+  the command fails so the script stops under set -e.
+observed: >-
+  update only acts on submodules that are already initialized (registered in .git/config). A fresh
+  clone has none, so the command prints nothing, exits 0 and leaves vendor/lib empty. The same line
+  works on a developer machine where the submodule was initialized earlier.
+control:
+  command: 'git submodule update; echo "submodules ready"'
+  description: >-
+    The same command in a clone where git submodule init was run before. It clones vendor/lib,
+    checks it out and exits 0.
+detection:
+  method: none
+  notes: >-
+    The failing run prints nothing at all, so there is no output to match. git submodule status
+    marks uninitialized submodules with a leading "-", which a check after the command can test.
+workaround: >-
+  Use git submodule update --init (add --recursive for nested submodules), or clone with
+  git clone --recurse-submodules.
+sources:
+  - https://git-scm.com/docs/git-submodule
+  - https://git-scm.com/docs/git-clone
+verification:
+  status: verified
+  date: 2026-12-27
+  version: 2.43.0

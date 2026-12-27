@@ -1,0 +1,5 @@
+$ sh -eu -c 'git submodule update; echo "submodules ready"'
+submodules ready
+[silentfails] exit=0
+[silentfails] operation=failed
+[silentfails] version=2.43.0

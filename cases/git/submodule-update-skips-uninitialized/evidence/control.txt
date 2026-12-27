@@ -1,0 +1,8 @@
+$ sh -eu -c 'git submodule update; echo "submodules ready"'
+Cloning into '/tmp/tmp.FAkMC7fsBP/build/vendor/lib'...
+done.
+Submodule path 'vendor/lib': checked out '75dca5b0f3aa4e1b33fee01621900e034d100b96'
+submodules ready
+[silentfails] exit=0
+[silentfails] operation=ok
+[silentfails] version=2.43.0

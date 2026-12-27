@@ -10,7 +10,7 @@ claim yourself.
 ## Cases
 
 <!-- cases:start -->
-8 cases, 8 verified.
+9 cases, 9 verified.
 
 | Case | What goes wrong | Category | Detectable from output | Status |
 | --- | --- | --- | --- | --- |
@@ -20,6 +20,7 @@ claim yourself.
 | [bash/wait-without-pid-ignores-failures](cases/bash/wait-without-pid-ignores-failures/case.yaml) | wait without arguments exits 0 although a background job failed, even under set -e | shell-semantics | no | verified 2026-12-26 |
 | [curl/http-error-without-fail](cases/curl/http-error-without-fail/case.yaml) | curl saves an HTTP 404 or 500 error page as the download and exits 0 | documented-default | no | verified 2026-12-26 |
 | [findutils/exec-semicolon-ignores-failure](cases/findutils/exec-semicolon-ignores-failure/case.yaml) | find -exec cmd {} \\; exits 0 although cmd failed for some files | documented-default | yes | verified 2026-12-26 |
+| [git/submodule-update-skips-uninitialized](cases/git/submodule-update-skips-uninitialized/case.yaml) | git submodule update without --init skips submodules of a fresh clone, prints nothing and exits 0 | documented-default | no | verified 2026-12-27 |
 | [jq/missing-key-prints-null](cases/jq/missing-key-prints-null/case.yaml) | jq prints null and exits 0 when the requested key is missing, so scripts carry on with the string "null" | documented-default | no | verified 2026-12-26 |
 | [openssl/s-client-continues-after-verify-error](cases/openssl/s-client-continues-after-verify-error/case.yaml) | openssl s_client exits 0 when the server certificate fails verification, so a TLS check passes anyway | documented-default | yes | verified 2026-12-27 |
 <!-- cases:end -->
