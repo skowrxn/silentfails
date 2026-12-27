@@ -72,7 +72,8 @@ created. A case is accepted when the failure run has `exit=0` and `operation=fai
 control run has `exit=0` and `operation=ok`. The fields of `case.yaml` are defined in
 [schema/case.schema.json](schema/case.schema.json).
 
-Before you send a change, run:
+To add a case, follow the walkthrough in [CONTRIBUTING.md](CONTRIBUTING.md). Before you send a
+change, run:
 
 ```bash
 .venv/bin/python -m unittest discover -s tests
