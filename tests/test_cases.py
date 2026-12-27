@@ -89,6 +89,38 @@ class CaseToolTest(unittest.TestCase):
         errors, _ = cases.reproduce(self.case)
         self.assertEqual(errors, ["failure: expected exit=0, got exit=1"])
 
+    def test_new_creates_a_template_that_lists_its_placeholders(self):
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(cases.main(["new", "tar/some-slug"], self.root), 0)
+        new = self.root / "cases/tar/some-slug"
+        for name in cases.CASE_FILES:
+            self.assertEqual((new / name).stat().st_mode & 0o777, 0o644)
+        self.assertEqual(cases.load(new)["id"], "tar/some-slug")
+        errors = [e for e in cases.validate(self.root) if e.startswith("tar/")]
+        self.assertTrue(errors)
+        self.assertTrue(all("replace the TODO placeholder" in e for e in errors), errors)
+        self.assertIn("tar/some-slug: Dockerfile:2: replace the TODO placeholder", errors)
+
+    def test_new_template_is_valid_once_filled_in(self):
+        new = cases.new_case(self.root, "tar/some-slug")
+        case = (self.case / "case.yaml").read_text().replace(PIPE, "tar/some-slug")
+        (new / "case.yaml").write_text(case.replace("verified", "unverified"))
+        (new / "Dockerfile").write_text((self.case / "Dockerfile").read_text())
+        script = (new / "reproduce.sh").read_text()
+        (new / "reproduce.sh").write_text(cases.PLACEHOLDER.sub("x", script))
+        self.assertEqual(cases.validate(self.root), [])
+
+    def test_new_refuses_bad_or_existing_ids(self):
+        for bad in ("Bash/Upper", "no-slash", "a/b/c", PIPE):
+            with self.subTest(bad), contextlib.redirect_stderr(io.StringIO()):
+                with self.assertRaises(SystemExit):
+                    cases.main(["new", bad], self.root)
+        self.assertEqual(cases.validate(self.root), [])
+
+    def test_placeholder_left_in_a_case(self):
+        self.edit("case.yaml", "tool: bash", "tool: TODO")
+        self.assertInvalid("case.yaml:3: replace the TODO placeholder")
+
     def test_readme_check(self):
         readme = self.root / "README.md"
         readme.write_text(f"intro\n{cases.START}\nold\n{cases.END}\noutro\n")

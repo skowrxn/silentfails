@@ -45,11 +45,16 @@ git switch -c add-bash-pipeline-without-pipefail
 ### 2. Pick an id
 
 The id is `<tool>/<slug>`, in lowercase, with hyphens. The slug says what goes wrong in a few
-words. The id is also the directory:
+words. The id is also the directory. Create the case from the template:
 
 ```bash
-mkdir -p cases/bash/pipeline-without-pipefail/evidence
+.venv/bin/python tools/cases.py new bash/pipeline-without-pipefail
 ```
+
+This writes `case.yaml`, `reproduce.sh` and a `Dockerfile` into
+`cases/bash/pipeline-without-pipefail/`. Each file has `TODO` placeholders. Steps 3 to 5 replace
+them. Until every one is gone, `tools/cases.py validate` lists the file and line of each
+placeholder that is left.
 
 ### 3. Write reproduce.sh
 
@@ -63,7 +68,8 @@ runs the real command, and then prints three marker lines:
 ```
 
 `operation` must come from an independent check of the result, never from the exit code. Here
-the script unpacks the backup and checks that it is not empty:
+the script unpacks the backup and checks that it is not empty. The template has the same
+structure, so you only fill in the setup, the command, the check and the version:
 
 ```bash
 #!/usr/bin/env bash
@@ -133,9 +139,10 @@ comes from another image, copy it in from a second, pinned stage, as
 
 ### 5. Write case.yaml
 
-Every field is described in [schema/case.schema.json](schema/case.schema.json). Copy the
-[case.yaml](cases/bash/pipeline-without-pipefail/case.yaml) of this example and change it. The
-fields that need the most care:
+Every field is described in [schema/case.schema.json](schema/case.schema.json). Replace the
+placeholders in the generated `case.yaml`, and compare with the
+[case.yaml](cases/bash/pipeline-without-pipefail/case.yaml) of this example. The fields that need
+the most care:
 
 - `title`: one line, at most 120 characters, without `|`.
 - `command`, `expected`, `observed`: the command a user runs, what they expect and what really
@@ -146,7 +153,8 @@ fields that need the most care:
   both runs. Always explain the limits in `notes`. A missed failure is better than a false alarm.
 - `workaround`: how to make the failure visible, for example a flag or `set -o pipefail`.
 - `sources`: `https://` links to the documentation or the bug report.
-- `verification`: start with `status: unverified`, `date: null` and the version you expect.
+- `verification`: keep `status: unverified`, `date: null` and `version: null` from the template
+  until step 6.
 
 ### 6. Record the evidence
 

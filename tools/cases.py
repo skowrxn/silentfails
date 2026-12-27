@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Validate, reproduce and list silentfails cases.
 
+  cases.py new TOOL/SLUG             create a case from a template, then replace every TODO
   cases.py validate                  check every case against the schema and its evidence
   cases.py reproduce [ID...]         run reproduce.sh on this machine
   cases.py reproduce --docker [ID..] run it in the pinned container (no network)
@@ -23,6 +24,70 @@ MODES = ("failure", "control")
 MARK = "[silentfails] "
 START, END = "<!-- cases:start -->", "<!-- cases:end -->"
 TIMEOUT = 60
+CASE_FILES = ("case.yaml", "reproduce.sh", "Dockerfile")
+PLACEHOLDER = re.compile(r"\bTODO\b")
+
+TEMPLATE_CASE = """\
+id: {id}
+title: TODO one line, what exits 0 and what goes wrong
+tool: {tool}
+category: TODO  # bug, documented-default or shell-semantics, see CONTRIBUTING.md
+versions_affected: TODO
+versions_fixed: null
+platforms: [linux]
+command: TODO the command a user runs
+expected: TODO what the user expects
+observed: >-
+  TODO what really happens, and why the exit code is 0
+control:
+  command: TODO a similar command that really works
+  description: TODO why it works, and that it also exits 0
+detection:
+  method: TODO  # output-regex with a pattern, or none
+  pattern: 'TODO'  # remove this line if the method is none
+  notes: >-
+    TODO the limits of the pattern, or why the output cannot show the failure
+workaround: >-
+  TODO how to make the failure visible
+sources:
+  - https://TODO link to the documentation or the bug report
+verification:
+  status: unverified
+  date: null
+  version: null
+"""
+
+TEMPLATE_REPRODUCE = """\
+#!/usr/bin/env bash
+# Usage: reproduce.sh failure|control
+set -u
+mode=${1:?usage: reproduce.sh failure|control}
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+cd "$work" || exit 1
+
+case $mode in
+  failure) : TODO prepare the input that makes the operation fail ;;
+  control) : TODO prepare the input that makes it really succeed ;;
+  *) echo "unknown mode: $mode"; exit 1 ;;
+esac
+
+echo '$ TODO the command'
+LC_ALL=C TODO the command 2>&1
+echo "[silentfails] exit=$?"
+# TODO check the result itself, never the exit code
+if false; then operation=ok; else operation=failed; fi
+echo "[silentfails] operation=$operation"
+echo "[silentfails] version=TODO tool and version"
+"""
+
+TEMPLATE_DOCKERFILE = """\
+# TODO an image that already contains the tool, pinned by digest (see CONTRIBUTING.md)
+FROM TODO@sha256:TODO
+COPY reproduce.sh /reproduce.sh
+USER nobody
+ENTRYPOINT ["bash", "/reproduce.sh"]
+"""
 
 
 class StringDateLoader(yaml.SafeLoader):
@@ -77,9 +142,15 @@ def check_run(case, mode, text):
 
 def validate_case(directory, root, validator):
     case_id = directory.relative_to(root / "cases").as_posix()
-    missing = [n for n in ("case.yaml", "reproduce.sh", "Dockerfile") if not (directory / n).is_file()]
+    missing = [n for n in CASE_FILES if not (directory / n).is_file()]
     if missing:
         return [f"{case_id}: missing {name}" for name in missing]
+    todos = [f"{name}:{number}: replace the TODO placeholder"
+             for name in CASE_FILES
+             for number, line in enumerate((directory / name).read_text().splitlines(), 1)
+             if PLACEHOLDER.search(line)]
+    if todos:
+        return [f"{case_id}: {e}" for e in todos]
     try:
         case = load(directory)
     except yaml.YAMLError as exc:
@@ -150,6 +221,24 @@ def reproduce(directory, docker=False, record=False):
     return errors, outputs
 
 
+def new_case(root, case_id):
+    """Create cases/<case_id> from the templates and return its directory."""
+    schema = json.loads((root / "schema/case.schema.json").read_text())
+    if not re.fullmatch(schema["properties"]["id"]["pattern"], case_id):
+        raise ValueError(f"invalid id {case_id!r}: use tool/slug in lowercase, for example "
+                         "bash/pipeline-without-pipefail")
+    directory = root / "cases" / case_id
+    if directory.exists():
+        raise ValueError(f"cases/{case_id} already exists")
+    directory.mkdir(parents=True)
+    (directory / "case.yaml").write_text(TEMPLATE_CASE.format(id=case_id, tool=case_id.split("/")[0]))
+    (directory / "reproduce.sh").write_text(TEMPLATE_REPRODUCE)
+    (directory / "Dockerfile").write_text(TEMPLATE_DOCKERFILE)
+    for name in CASE_FILES:
+        (directory / name).chmod(0o644)
+    return directory
+
+
 def table(root):
     rows = ["| Case | What goes wrong | Category | Detectable from output | Status |",
             "| --- | --- | --- | --- | --- |"]
@@ -176,6 +265,7 @@ def render_readme(root):
 def main(argv=None, root=ROOT):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest="action", required=True)
+    sub.add_parser("new").add_argument("id", metavar="TOOL/SLUG")
     sub.add_parser("validate")
     rep = sub.add_parser("reproduce")
     rep.add_argument("ids", nargs="*")
@@ -183,6 +273,15 @@ def main(argv=None, root=ROOT):
     rep.add_argument("--record", action="store_true")
     sub.add_parser("readme").add_argument("--check", action="store_true")
     args = parser.parse_args(argv)
+
+    if args.action == "new":
+        try:
+            directory = new_case(root, args.id)
+        except ValueError as exc:
+            parser.error(str(exc))
+        print(f"created {directory.relative_to(root).as_posix()}/, now replace every TODO "
+              "(tools/cases.py validate lists them)")
+        return 0
 
     if args.action == "validate":
         errors = validate(root)
