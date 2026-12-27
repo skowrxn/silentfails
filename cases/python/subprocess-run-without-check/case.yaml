@@ -1,0 +1,33 @@
+id: python/subprocess-run-without-check
+title: Python subprocess.run ignores a failing child process unless check=True, so the script exits 0
+tool: python
+category: documented-default
+versions_affected: all Python 3 versions, check=False is the documented default
+versions_fixed: null
+platforms: [linux, macos, windows]
+command: 'python3 publish.py  # subprocess.run(["cp", "build/app.tar.gz", "dist/"]); print("artifact published")'
+expected: >-
+  When cp fails because build/app.tar.gz does not exist, the Python script stops and exits
+  non-zero, so the CI step fails.
+observed: >-
+  subprocess.run returns a CompletedProcess with returncode 1 and does not raise, because check
+  defaults to False. cp's error goes to stderr, the script prints "artifact published" and exits 0,
+  and dist/ stays empty. os.system and subprocess.call behave the same way.
+control:
+  command: 'python3 publish.py  # subprocess.run(["cp", "build/app.tar.gz", "dist/"]); print("artifact published")'
+  description: The same script when build/app.tar.gz exists. It exits 0 and dist/app.tar.gz is created.
+detection:
+  method: none
+  notes: >-
+    The only trace is whatever the child prints to stderr, which depends on the child command and
+    is often captured or discarded. Python itself prints nothing about the ignored return code.
+workaround: >-
+  Pass check=True (subprocess.run(cmd, check=True)) or use subprocess.check_call or check_output,
+  which raise CalledProcessError on a non-zero exit. Otherwise test result.returncode explicitly.
+sources:
+  - https://docs.python.org/3/library/subprocess.html#subprocess.run
+  - https://docs.python.org/3/library/subprocess.html#subprocess.CompletedProcess.check_returncode
+verification:
+  status: verified
+  date: 2026-12-27
+  version: Python 3.12.3

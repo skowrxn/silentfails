@@ -10,7 +10,7 @@ claim yourself.
 ## Cases
 
 <!-- cases:start -->
-9 cases, 9 verified.
+10 cases, 10 verified.
 
 | Case | What goes wrong | Category | Detectable from output | Status |
 | --- | --- | --- | --- | --- |
@@ -23,6 +23,7 @@ claim yourself.
 | [git/submodule-update-skips-uninitialized](cases/git/submodule-update-skips-uninitialized/case.yaml) | git submodule update without --init skips submodules of a fresh clone, prints nothing and exits 0 | documented-default | no | verified 2026-12-27 |
 | [jq/missing-key-prints-null](cases/jq/missing-key-prints-null/case.yaml) | jq prints null and exits 0 when the requested key is missing, so scripts carry on with the string "null" | documented-default | no | verified 2026-12-26 |
 | [openssl/s-client-continues-after-verify-error](cases/openssl/s-client-continues-after-verify-error/case.yaml) | openssl s_client exits 0 when the server certificate fails verification, so a TLS check passes anyway | documented-default | yes | verified 2026-12-27 |
+| [python/subprocess-run-without-check](cases/python/subprocess-run-without-check/case.yaml) | Python subprocess.run ignores a failing child process unless check=True, so the script exits 0 | documented-default | no | verified 2026-12-27 |
 <!-- cases:end -->
 
 Categories:

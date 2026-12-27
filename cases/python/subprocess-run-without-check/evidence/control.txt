@@ -1,0 +1,9 @@
+$ cat publish.py
+import subprocess
+subprocess.run(["cp", "build/app.tar.gz", "dist/"])
+print("artifact published")
+$ python3 publish.py
+artifact published
+[silentfails] exit=0
+[silentfails] operation=ok
+[silentfails] version=Python 3.12.3

@@ -1,0 +1,10 @@
+$ cat publish.py
+import subprocess
+subprocess.run(["cp", "build/app.tar.gz", "dist/"])
+print("artifact published")
+$ python3 publish.py
+cp: cannot stat 'build/app.tar.gz': No such file or directory
+artifact published
+[silentfails] exit=0
+[silentfails] operation=failed
+[silentfails] version=Python 3.12.3
