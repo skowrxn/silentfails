@@ -1,0 +1,42 @@
+name: Report a problem with a case
+description: A case does not reproduce, has the wrong category, or its detection pattern matches a real success.
+title: "<case id>: <short summary>"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A detection pattern that flags a command which really worked is the worst kind of bug here,
+        so reports of false alarms are very welcome. Do not paste secrets, tokens or private hostnames.
+  - type: input
+    id: case
+    attributes:
+      label: Case id
+      placeholder: bash/pipeline-without-pipefail
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Problem
+      options:
+        - The detection pattern matches a command that really worked (false alarm)
+        - The case does not reproduce
+        - The category or the description is wrong
+        - Something else
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Tool version and platform
+      placeholder: bash 5.2.37(1)-release, macOS 15
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+      description: The command, its output and its exit code, or a link that shows the description is wrong.
+      render: text
+    validations:
+      required: true

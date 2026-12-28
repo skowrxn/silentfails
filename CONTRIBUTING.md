@@ -4,8 +4,10 @@ Thank you for helping. The most useful contribution is a new case: a command tha
 although the operation failed, with a script that shows it. This guide takes you from an idea to
 a pull request. If you have done it once, a new case takes about 30 minutes.
 
-You can also open an issue with a case you have seen but cannot reproduce yet. Give the command,
-the tool version, what you expected and a link to the documentation or bug report.
+You can also [propose a case](https://github.com/skowrxn/silentfails/issues/new?template=new-case.yml)
+you have seen but cannot reproduce yet: give the command, the tool version, what you expected and
+a link to the documentation or bug report. If a case is wrong or its detection pattern flags a
+command that really worked, [report a problem](https://github.com/skowrxn/silentfails/issues/new?template=case-problem.yml).
 
 ## What makes a good case
 

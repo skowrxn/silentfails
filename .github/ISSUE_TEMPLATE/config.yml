@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: How to add a case
+    url: https://github.com/skowrxn/silentfails/blob/main/CONTRIBUTING.md
+    about: The step-by-step guide from an idea to a pull request.

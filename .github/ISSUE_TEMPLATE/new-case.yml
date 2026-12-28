@@ -1,0 +1,72 @@
+name: Propose a case
+description: A command that exits 0 although the operation failed, which you cannot turn into a pull request yet.
+title: "Case: <tool>/<short-slug>"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you. If you can write `reproduce.sh` yourself, a pull request is faster: see
+        [CONTRIBUTING.md](https://github.com/skowrxn/silentfails/blob/main/CONTRIBUTING.md).
+        Please search the [case table](https://github.com/skowrxn/silentfails#cases) first.
+        Do not paste secrets, tokens or private hostnames.
+  - type: input
+    id: tool
+    attributes:
+      label: Tool and version
+      description: The exact output of `<tool> --version`, or the image you used.
+      placeholder: bash 5.2.21(1)-release
+    validations:
+      required: true
+  - type: textarea
+    id: command
+    attributes:
+      label: Command
+      description: The smallest command or script that shows the problem.
+      render: bash
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected
+      description: What should have happened, and which exit code you expected.
+    validations:
+      required: true
+  - type: textarea
+    id: observed
+    attributes:
+      label: Observed
+      description: What happened instead, with the output and `echo $?`.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: control
+    attributes:
+      label: Control
+      description: A similar command that really works, if you know one. Every case needs a control.
+      render: bash
+  - type: dropdown
+    id: category
+    attributes:
+      label: Category
+      description: Do not call documented behaviour a bug. Pick "not sure" if you do not know.
+      options:
+        - not sure
+        - bug (the tool should have returned a non-zero code)
+        - documented-default (works as documented, the default surprises people)
+        - shell-semantics (the shell drops the exit code, not the tool)
+    validations:
+      required: true
+  - type: textarea
+    id: sources
+    attributes:
+      label: Sources
+      description: Links to the documentation, a bug report or a discussion that show the behaviour.
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Where did you see it?
+      description: For example a CI job or an AI agent session. Optional.
