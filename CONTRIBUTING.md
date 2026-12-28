@@ -26,6 +26,9 @@ command that really worked, [report a problem](https://github.com/skowrxn/silent
 
 Search the [case table](README.md#cases) first, so you do not add a duplicate.
 
+Everyone taking part follows the [Code of Conduct](CODE_OF_CONDUCT.md). To report a security
+problem, see [SECURITY.md](SECURITY.md) instead of opening a public issue.
+
 ## Walkthrough: from A to Z
 
 This walkthrough shows how the existing case
